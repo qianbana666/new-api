@@ -110,6 +110,11 @@ const defaultBillingSettings: BillingSettings = {
   'checkin_setting.enabled': false,
   'checkin_setting.min_quota': 1000,
   'checkin_setting.max_quota': 10000,
+  'affiliate_setting.enabled': false,
+  'affiliate_setting.first_rebate_ratio': 0,
+  'affiliate_setting.repeat_rebate_ratio': 0,
+  'affiliate_setting.audit_mode': 'manual',
+  'affiliate_setting.auto_audit_delay_minutes': 0,
 }
 
 export function BillingSettings() {

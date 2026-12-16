@@ -358,6 +358,11 @@ export type BillingSettings = {
   'checkin_setting.enabled': boolean
   'checkin_setting.min_quota': number
   'checkin_setting.max_quota': number
+  'affiliate_setting.enabled': boolean
+  'affiliate_setting.first_rebate_ratio': number
+  'affiliate_setting.repeat_rebate_ratio': number
+  'affiliate_setting.audit_mode': string
+  'affiliate_setting.auto_audit_delay_minutes': number
 }
 
 export type OperationsSettings = {

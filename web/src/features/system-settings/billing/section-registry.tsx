@@ -25,6 +25,7 @@ import { PaymentSettingsSection } from '../integrations/payment-settings-section
 import { RatioSettingsCard } from '../models/ratio-settings-card'
 import type { BillingSettings } from '../types'
 import { createSectionRegistry } from '../utils/section-registry'
+import { AffiliateSettingsSection } from './affiliate-settings-section'
 
 const getModelDefaults = (settings: BillingSettings) => ({
   ModelPrice: settings.ModelPrice,
@@ -202,6 +203,22 @@ const BILLING_SECTIONS = [
           enabled: settings['checkin_setting.enabled'],
           minQuota: settings['checkin_setting.min_quota'],
           maxQuota: settings['checkin_setting.max_quota'],
+        }}
+      />
+    ),
+  },
+  {
+    id: 'affiliate',
+    titleKey: 'Referral Rebates',
+    build: (settings: BillingSettings) => (
+      <AffiliateSettingsSection
+        defaultValues={{
+          enabled: settings['affiliate_setting.enabled'],
+          firstRebateRatio: settings['affiliate_setting.first_rebate_ratio'],
+          repeatRebateRatio: settings['affiliate_setting.repeat_rebate_ratio'],
+          auditMode: settings['affiliate_setting.audit_mode'],
+          autoAuditDelayMinutes:
+            settings['affiliate_setting.auto_audit_delay_minutes'],
         }}
       />
     ),

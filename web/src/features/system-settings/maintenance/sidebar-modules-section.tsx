@@ -132,6 +132,10 @@ export function SidebarModulesSection({
         title: t('Profile'),
         description: t('Personal settings and profile management.'),
       },
+      promotion: {
+        title: t('Referral Program'),
+        description: t('Referral link, invited users, and rebate records.'),
+      },
       security: {
         title: t('Security & Access'),
         description: t('Manage your security settings and account access'),
@@ -161,6 +165,10 @@ export function SidebarModulesSection({
       subscription: {
         title: t('Subscription Management'),
         description: t('Manage subscription plans and pricing.'),
+      },
+      affiliate: {
+        title: t('Referral Management'),
+        description: t('Review rebates and browse invitation records.'),
       },
     },
   }

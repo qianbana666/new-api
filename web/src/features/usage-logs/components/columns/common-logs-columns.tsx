@@ -17,7 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import type { ColumnDef } from '@tanstack/react-table'
-import { GitBranch, Sparkles, KeyRound } from 'lucide-react'
+import { ArrowUp, Database, GitBranch, Sparkles, KeyRound } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -759,16 +759,41 @@ export function useCommonLogsColumns(
                 {completionTokens.toLocaleString()}
               </span>
               {(cacheReadTokens > 0 || cacheWriteTokens > 0) && (
-                <div className='flex items-center gap-1 text-[11px]'>
+                <div className='text-muted-foreground/60 flex items-center gap-1.5 text-[11px]'>
                   {cacheReadTokens > 0 && (
-                    <span className='text-muted-foreground/60'>
-                      {t('Cache')}↓ {cacheReadTokens.toLocaleString()}
-                    </span>
+                    <TooltipProvider delay={300}>
+                      <Tooltip>
+                        <TooltipTrigger
+                          render={
+                            <span className='flex items-center gap-0.5 tabular-nums' />
+                          }
+                        >
+                          <Database className='size-3 text-sky-500' />
+                          {cacheReadTokens.toLocaleString()}
+                        </TooltipTrigger>
+                        <TooltipContent side='top'>
+                          {t('Cache Read')}: {cacheReadTokens.toLocaleString()}
+                        </TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
                   )}
                   {cacheWriteTokens > 0 && (
-                    <span className='text-muted-foreground/60'>
-                      ↑ {cacheWriteTokens.toLocaleString()}
-                    </span>
+                    <TooltipProvider delay={300}>
+                      <Tooltip>
+                        <TooltipTrigger
+                          render={
+                            <span className='flex items-center gap-0.5 tabular-nums' />
+                          }
+                        >
+                          <ArrowUp className='size-3 text-amber-500' />
+                          {cacheWriteTokens.toLocaleString()}
+                        </TooltipTrigger>
+                        <TooltipContent side='top'>
+                          {t('Cache Write')}:{' '}
+                          {cacheWriteTokens.toLocaleString()}
+                        </TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
                   )}
                 </div>
               )}

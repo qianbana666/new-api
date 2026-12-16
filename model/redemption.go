@@ -2,6 +2,7 @@ package model
 
 import (
 	"errors"
+	"fmt"
 	"strconv"
 
 	"github.com/QuantumNous/new-api/common"
@@ -182,6 +183,7 @@ func Redeem(key string, userId int) (quota int, err error) {
 	}
 	syncCreditUserQuotaCache(userId, redemption.Quota, common.LogText("redemption"))
 	RecordLog(userId, LogTypeTopup, common.NewMessage("Topped up {{quota}} with a redemption code, code ID {{id}}", map[string]any{"quota": logger.FormatQuota(redemption.Quota), "id": redemption.Id}))
+	EmitTopupSuccess(TopupSuccessEvent{UserId: userId, QuotaAdded: redemption.Quota, SourceType: TopupSourceTypeRedemption, SourceId: fmt.Sprintf("redemption-%d", redemption.Id)})
 	return redemption.Quota, nil
 }
 

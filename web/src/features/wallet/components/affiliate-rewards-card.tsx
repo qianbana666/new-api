@@ -16,6 +16,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 For commercial licensing, please contact support@quantumnous.com
 */
+import { useQuery } from '@tanstack/react-query'
 import { Share2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
@@ -25,27 +26,37 @@ import { Card, CardContent } from '@/components/ui/card'
 import { IconBadge } from '@/components/ui/icon-badge'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
+import { getPromotionSummary } from '@/features/promotion/api'
+import {
+  getReferralRatioStats,
+  getReferralRebateDescription,
+  getStatsGridClass,
+} from '@/features/promotion/lib'
 import { formatQuota } from '@/lib/format'
 
-import type { UserWalletData } from '../types'
+import { generateAffiliateLink } from '../lib'
 
 interface AffiliateRewardsCardProps {
-  user: UserWalletData | null
-  affiliateLink: string
   onTransfer: () => void
   complianceConfirmed?: boolean
-  loading?: boolean
 }
 
 export function AffiliateRewardsCard({
-  user,
-  affiliateLink,
   onTransfer,
   complianceConfirmed = true,
-  loading,
 }: AffiliateRewardsCardProps) {
   const { t } = useTranslation()
-  if (loading) {
+
+  // Share the same query as the promotion page so both stay in sync
+  const { data: summary, isLoading } = useQuery({
+    queryKey: ['promotion-summary'],
+    queryFn: async () => {
+      const result = await getPromotionSummary()
+      return result.success ? (result.data ?? null) : null
+    },
+  })
+
+  if (isLoading) {
     return (
       <Card data-card-hover='false' className='bg-muted/20 py-0'>
         <CardContent className='grid gap-4 p-3 sm:p-4 lg:grid-cols-[minmax(220px,1fr)_minmax(220px,0.72fr)_minmax(320px,1.15fr)] lg:items-center'>
@@ -60,11 +71,21 @@ export function AffiliateRewardsCard({
     )
   }
 
-  const hasRewards = (user?.aff_quota ?? 0) > 0
+  const hasRewards = (summary?.aff_quota ?? 0) > 0
+  const affiliateLink = summary?.aff_code
+    ? generateAffiliateLink(summary.aff_code)
+    : ''
+  const stats: Array<[string, string]> = [
+    [t('Pending Review'), formatQuota(summary?.pending_quota ?? 0)],
+    [t('Total Earned'), formatQuota(summary?.total_quota ?? 0)],
+    [t('Invites'), String(summary?.invitee_count ?? 0)],
+    [t('Available'), formatQuota(summary?.aff_quota ?? 0)],
+    ...getReferralRatioStats(t, summary),
+  ]
 
   return (
     <Card data-card-hover='false' className='bg-muted/20 py-0'>
-      <CardContent className='grid gap-3 p-3 sm:gap-4 sm:p-4 lg:grid-cols-[minmax(200px,1fr)_minmax(180px,0.65fr)_minmax(280px,1fr)] lg:items-center'>
+      <CardContent className='grid gap-3 p-3 sm:gap-4 sm:p-4 lg:grid-cols-[minmax(200px,1fr)_minmax(240px,0.8fr)_minmax(280px,1fr)] lg:items-center'>
         <div className='flex min-w-0 items-center gap-2.5'>
           <IconBadge tone='chart-3'>
             <Share2 />
@@ -74,19 +95,13 @@ export function AffiliateRewardsCard({
               {t('Referral Program')}
             </h3>
             <p className='text-muted-foreground line-clamp-1 text-xs'>
-              {t(
-                'Earn rewards when users join through your referral link. Transfer accumulated rewards to your balance anytime.'
-              )}
+              {getReferralRebateDescription(t, summary)}
             </p>
           </div>
         </div>
 
-        <div className='grid grid-cols-3 gap-1.5 text-center'>
-          {[
-            [t('Pending'), formatQuota(user?.aff_quota ?? 0)],
-            [t('Total Earned'), formatQuota(user?.aff_history_quota ?? 0)],
-            [t('Invites'), String(user?.aff_count ?? 0)],
-          ].map(([label, value]) => (
+        <div className={getStatsGridClass(stats.length)}>
+          {stats.map(([label, value]) => (
             <div key={label}>
               <div className='text-muted-foreground truncate text-[10px] font-medium tracking-wider uppercase'>
                 {label}

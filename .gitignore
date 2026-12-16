@@ -28,6 +28,8 @@ tiktoken_cache
 .cursor
 
 electron/node_modules
+bin/new-api-server-*
+*.rej
 electron/dist
 /data/
 .gomodcache/

@@ -17,6 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { SectionPageLayout } from '@/components/layout'
@@ -82,6 +83,7 @@ export function Wallet(props: WalletProps) {
 
   const { status } = useStatus()
   const { currency } = useSystemConfig()
+  const queryClient = useQueryClient()
   const { topupInfo, presetAmounts, loading: topupLoading } = useTopupInfo()
 
   // Calculate effective exchange rate - when display type is USD, use rate of 1
@@ -98,8 +100,6 @@ export function Wallet(props: WalletProps) {
     processPayment,
   } = usePayment()
   const {
-    affiliateLink,
-    loading: affiliateLoading,
     transferQuota,
     transferring,
   } = useAffiliate()
@@ -227,6 +227,8 @@ export function Wallet(props: WalletProps) {
     const success = await transferQuota(amount)
     if (success) {
       await fetchUser()
+      // Refresh the shared referral summary (affiliate card / promotion page)
+      await queryClient.invalidateQueries({ queryKey: ['promotion-summary'] })
     }
     return success
   }
@@ -340,13 +342,10 @@ export function Wallet(props: WalletProps) {
             </div>
 
             <AffiliateRewardsCard
-              user={user}
-              affiliateLink={affiliateLink}
               onTransfer={() => setTransferDialogOpen(true)}
               complianceConfirmed={
                 topupInfo?.payment_compliance_confirmed !== false
               }
-              loading={affiliateLoading}
             />
           </div>
         </SectionPageLayout.Content>

@@ -388,8 +388,14 @@ export function useDataTable<TData>(options: UseDataTableOptions<TData>) {
       columnSizing,
       rowSelection,
       expanded,
-      columnFilters: options.columnFilters,
-      globalFilter: options.globalFilter,
+      // Avoid overriding the table's built-in defaults with `undefined`
+      // when the caller doesn't use column filters / global filter.
+      ...(options.columnFilters !== undefined
+        ? { columnFilters: options.columnFilters }
+        : {}),
+      ...(options.globalFilter !== undefined
+        ? { globalFilter: options.globalFilter }
+        : {}),
       pagination,
     },
     enableRowSelection: options.enableRowSelection,

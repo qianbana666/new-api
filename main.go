@@ -15,6 +15,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/QuantumNous/new-api/affiliate"
 	"github.com/QuantumNous/new-api/common"
 	"github.com/QuantumNous/new-api/constant"
 	"github.com/QuantumNous/new-api/controller"
@@ -63,6 +64,13 @@ func main() {
 		common.FatalLog(common.LogText("failed to initialize resources: %s", err.Error()))
 		return
 	}
+
+	// 邀请返利模块：建表 + 注册到账事件钩子/启动自动审核任务
+	if err := affiliate.Migrate(); err != nil {
+		common.FatalLog("failed to migrate affiliate tables: " + err.Error())
+		return
+	}
+	affiliate.Init()
 
 	common.SysLog(common.LogText("New API %s started", common.Version))
 	if os.Getenv("GIN_MODE") != "debug" {
